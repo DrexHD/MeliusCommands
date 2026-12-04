@@ -3,6 +3,7 @@ package me.drex.meliuscommands;
 import me.drex.meliuscommands.commands.MeliusCommandsCommand;
 import me.drex.meliuscommands.config.ConfigManager;
 import me.drex.meliuscommands.mixin.CommandSourceStackAccessor;
+import me.drex.meliuscommands.util.ConsoleMarker;
 import me.drex.meliuscommands.util.CooldownManager;
 import me.drex.meliuscommands.util.PathCache;
 import me.drex.meliuscommands.util.PlaceholderManager;
@@ -19,7 +20,7 @@ public class MeliusCommands implements ModInitializer {
 
     public static final String MOD_ID = "melius-commands";
     public static final Logger LOGGER = LoggerFactory.getLogger("melius-commands");
-    public static final Predicate<CommandSourceStack> IS_CONSOLE = source -> ((CommandSourceStackAccessor) source).getSource() == source.getServer();
+    public static final Predicate<CommandSourceStack> IS_CONSOLE = source -> ((CommandSourceStackAccessor) source).getSource() == source.getServer() || ConsoleMarker.isConsole(source);
 
     @Override
     public void onInitialize() {
@@ -35,6 +36,7 @@ public class MeliusCommands implements ModInitializer {
         ConfigManager.init();
         CooldownManager.init();
         PlaceholderManager.init();
+        ConsoleMarker.init();
     }
 
 }

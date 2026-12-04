@@ -17,6 +17,7 @@ import eu.pb4.placeholders.api.node.DynamicTextNode;
 import eu.pb4.placeholders.api.parsers.NodeParser;
 import eu.pb4.placeholders.api.parsers.TagLikeParser;
 import me.drex.meliuscommands.mixin.CommandContextAccessor;
+import me.drex.meliuscommands.util.ConsoleMarker;
 import net.minecraft.commands.CommandResultCallback;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.Component;
@@ -87,7 +88,7 @@ public record CommandAction(String command, boolean console, boolean silent, Opt
             result.set(i);
         }, CommandResultCallback::chain);
         if (console) {
-            modifiedSource = modifiedSource.withSource(ctx.getSource().getServer());
+            modifiedSource = modifiedSource.withSource(new ConsoleMarker(ctx.getSource().getServer()));
         }
         if (silent) {
             modifiedSource = modifiedSource.withSuppressedOutput();

@@ -9,11 +9,15 @@ import com.mojang.brigadier.context.ParsedCommandNode;
 import com.mojang.brigadier.tree.CommandNode;
 import me.drex.meliuscommands.util.PathCache;
 import me.lucko.fabric.api.permissions.v0.Permissions;
+//? >= 26.2 {
+import net.fabricmc.fabric.api.permission.v1.PermissionPredicates;
+//? }
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
+import net.minecraft.resources.Identifier;
 
 import java.util.List;
 
@@ -39,7 +43,24 @@ public class MeliusCommandsCommand {
                             context.getSource().sendSuccess(() -> Component.literal((DEBUG_COMMAND_EXCEPTIONS ? "Enabled" : "Disabled") + " command exception debugging."), false);
                             return 1;
                         })
+                ).then(
+                    Commands.literal("test-fabric-permissions-api-v0")
+                        .requires(Permissions.require("melius-commands.command.testv0"))
+                        .executes(context -> {
+                            context.getSource().sendSuccess(() -> Component.literal("v0 command executed successfully!"), false);
+                            return 1;
+                        })
                 )
+                //? if >= 26.2 {
+                .then(
+                    Commands.literal("test-fabric-permissions-api-v1")
+                        .requires(PermissionPredicates.require(Identifier.fromNamespaceAndPath("melius-commands", "command.testv1")))
+                        .executes(context -> {
+                            context.getSource().sendSuccess(() -> Component.literal("v1 command executed successfully!"), false);
+                            return 1;
+                        })
+                )
+            //? }
         );
     }
 

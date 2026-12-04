@@ -6,6 +6,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.2.0] - 2026-12-04
+### Changed
+- Allow `as_console` to bypass all permissions checks
+
 ## [2.1.3] - 2026-03-14
 ### Fixed
 - Ignore unknown arguments in commands
