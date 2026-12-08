@@ -1,0 +1,144 @@
+import org.jetbrains.changelog.Changelog
+
+plugins {
+    id 'net.fabricmc.fabric-loom' version '1.19-SNAPSHOT'
+    id 'maven-publish'
+    id 'me.modmuss50.mod-publish-plugin' version '2.2.0'
+    id 'org.jetbrains.changelog' version '2.2.1'
+}
+
+version = project.mod_version
+group = project.maven_group
+
+base {
+    archivesName = "${project.archives_base_name}+${project.minecraft_version}"
+}
+
+repositories {
+    maven { url 'https://maven.nucleoid.xyz/' }
+}
+
+sourceSets {
+    testmod {
+        runtimeClasspath += main.runtimeClasspath + main.output
+        compileClasspath += main.compileClasspath + main.output
+    }
+}
+
+loom {
+    runs {
+        testmodClient {
+            client()
+            ideConfigGenerated project.rootProject == project
+            name = "Test Mod Client"
+            source sourceSets.testmod
+        }
+        testmodServer {
+            server()
+            ideConfigGenerated project.rootProject == project
+            name = "Test Mod Server"
+            source sourceSets.testmod
+        }
+    }
+}
+
+dependencies {
+    // To change the versions see the gradle.properties file
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+
+    implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+
+    include implementation("me.lucko:fabric-permissions-api:${project.permission_api_version}")
+    include implementation("eu.pb4:predicate-api:${project.predicate_api_version}")
+    include implementation("eu.pb4:placeholder-api:${project.placeholder_api_version}")
+}
+
+processResources {
+    inputs.property "version", project.version
+
+    filesMatching("fabric.mod.json") {
+        expand "version": project.version
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    it.options.release = 25
+}
+
+java {
+    // Loom will automatically attach sourcesJar to a RemapSourcesJar task and to the "build" task
+    // if it is present.
+    // If you remove this line, sources will not be generated.
+    withSourcesJar()
+
+    sourceCompatibility = JavaVersion.VERSION_25
+    targetCompatibility = JavaVersion.VERSION_25
+}
+
+jar {
+    from("LICENSE") {
+        rename { "${it}_${project.archives_base_name}" }
+    }
+}
+
+// configure the maven publication
+publishing {
+    publications {
+        mavenJava(MavenPublication) {
+            from components.java
+        }
+    }
+
+    // See https://docs.gradle.org/current/userguide/publishing_maven.html for information on how to set up publishing.
+    repositories {
+        // Add repositories to publish to here.
+        // Notice: This block does NOT have the same function as the block in the top level.
+        // The repositories here will be used for publishing your artifact, not for
+        // retrieving dependencies.
+    }
+}
+
+changelog {
+    path = file("CHANGELOG.md").path
+}
+
+publishMods {
+    file = jar.archiveFile
+    type = STABLE
+    changelog = fetchChangelog()
+
+    displayName = "MeliusCommands ${project.mod_version}+${project.minecraft_version}"
+    modLoaders.add("fabric")
+    modLoaders.add("quilt")
+
+    curseforge {
+        accessToken = providers.environmentVariable("CURSEFORGE_TOKEN")
+        projectId = "903910"
+        minecraftVersions.addAll(project.curseforge_minecraft_versions.split(", "))
+        client = true
+        server = true
+    }
+    modrinth {
+        accessToken = providers.environmentVariable("MODRINTH_TOKEN")
+        projectId = "lCC4AmlO"
+        minecraftVersions.addAll(project.modrinth_minecraft_versions.split(", "))
+    }
+    github {
+        accessToken = providers.environmentVariable("GITHUB_TOKEN")
+        repository = providers.environmentVariable("GITHUB_REPOSITORY").getOrElse("DrexHD/MeliusCommands")
+        commitish = providers.environmentVariable("GITHUB_REF_NAME").getOrElse("main")
+    }
+}
+
+private String fetchChangelog() {
+    def log = changelog
+    if (log.has(project.mod_version)) {
+        return log.renderItem(
+                log.get(project.mod_version).withHeader(false),
+                Changelog.OutputType.MARKDOWN
+        )
+    } else {
+        return ""
+    }
+}

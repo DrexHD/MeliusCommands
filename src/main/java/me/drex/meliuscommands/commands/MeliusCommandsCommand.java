@@ -9,9 +9,7 @@ import com.mojang.brigadier.context.ParsedCommandNode;
 import com.mojang.brigadier.tree.CommandNode;
 import me.drex.meliuscommands.util.PathCache;
 import me.lucko.fabric.api.permissions.v0.Permissions;
-//? >= 26.2 {
 import net.fabricmc.fabric.api.permission.v1.PermissionPredicates;
-//? }
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.ClickEvent;
@@ -51,7 +49,6 @@ public class MeliusCommandsCommand {
                             return 1;
                         })
                 )
-                //? if >= 26.2 {
                 .then(
                     Commands.literal("test-fabric-permissions-api-v1")
                         .requires(PermissionPredicates.require(Identifier.fromNamespaceAndPath("melius-commands", "command.testv1")))
@@ -60,7 +57,6 @@ public class MeliusCommandsCommand {
                             return 1;
                         })
                 )
-            //? }
         );
     }
 

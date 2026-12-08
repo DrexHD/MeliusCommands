@@ -8,11 +8,7 @@ import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import eu.pb4.placeholders.api.ParserContext;
-//? if >= 26.1 {
 import eu.pb4.placeholders.api.ServerPlaceholderContext;
-//? } else {
-//import eu.pb4.placeholders.api.PlaceholderContext;
-//? }
 import eu.pb4.placeholders.api.node.DynamicTextNode;
 import eu.pb4.placeholders.api.parsers.NodeParser;
 import eu.pb4.placeholders.api.parsers.TagLikeParser;
@@ -21,10 +17,8 @@ import me.drex.meliuscommands.util.ConsoleMarker;
 import net.minecraft.commands.CommandResultCallback;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.Component;
-//? if > 1.21.10 {
 import net.minecraft.server.permissions.LevelBasedPermissionSet;
 import net.minecraft.server.permissions.PermissionLevel;
-//? }
 
 import java.util.Map;
 import java.util.Optional;
@@ -38,11 +32,7 @@ public record CommandAction(String command, boolean console, boolean silent, Opt
     private static final TagLikeParser.Format PLACEHOLDER_COMMAND = TagLikeParser.Format.of("${", "}", " ");
     private static final ParserContext.Key<Function<String, Component>> ARGUMENTS = DynamicTextNode.key("melius_commands");
     private static final NodeParser PARSER = NodeParser.builder()
-        //? if >= 26.1 {
         .serverPlaceholders(PLACEHOLDER_COMMAND)
-        //? } else {
-//        .globalPlaceholders(PLACEHOLDER_COMMAND)
-        //? }
         .placeholders(PLACEHOLDER_USER, ARGUMENTS)
         .build();
 
@@ -94,11 +84,7 @@ public record CommandAction(String command, boolean console, boolean silent, Opt
             modifiedSource = modifiedSource.withSuppressedOutput();
         }
         if (permissionLevel.isPresent()) {
-            //? if > 1.21.10 {
             modifiedSource = modifiedSource.withPermission(LevelBasedPermissionSet.forLevel(PermissionLevel.byId(permissionLevel.get())));
-            //? } else {
-            /*modifiedSource = modifiedSource.withPermission(permissionLevel.get());
-            *///? }
         }
 
         ctx.getSource().getServer().getCommands().performPrefixedCommand(modifiedSource, parsedCommand);

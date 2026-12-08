@@ -7,10 +7,7 @@ import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.synchronization.ArgumentTypeInfo;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.data.registries.VanillaRegistries;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -25,14 +22,14 @@ public class TestMod implements ModInitializer {
     @Override
     public void onInitialize() {
         ServerLifecycleEvents.SERVER_STARTED.register(server -> {
-            CommandBuildContext context = Commands.createValidationContext(VanillaRegistries.createLookup());
+            CommandBuildContext context = Commands.createValidationContext(server.registryAccess());
             var parser = MinecraftArgumentTypeParser.INSTANCE;
             Set<Identifier> specialArguments = ((MinecraftArgumentTypeParserAccessor) parser).getARGUMENT_TYPE_PARSERS().keySet();
 
             // Validate argument type parser
 
             BuiltInRegistries.COMMAND_ARGUMENT_TYPE.entrySet().forEach(entry -> {
-                var resourceLocation = entry.getKey().location();
+                var resourceLocation = entry.getKey().identifier();
                 try {
                     // These arguments already have special handling (that can still require changes, but this can't be
                     // tested automatically very easily)
@@ -55,7 +52,7 @@ public class TestMod implements ModInitializer {
             LOGGER.info("Command argument list:");
             List<String> out = new ArrayList<>();
             BuiltInRegistries.COMMAND_ARGUMENT_TYPE.entrySet().forEach(entry -> {
-                var resourceLocation = entry.getKey().location();
+                var resourceLocation = entry.getKey().identifier();
                 if (specialArguments.contains(resourceLocation)) {
                     return;
                 }

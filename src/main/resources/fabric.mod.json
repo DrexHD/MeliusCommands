@@ -24,6 +24,6 @@
   ],
   "depends": {
     "fabric-api": "*",
-    "java": ">=${javaVersion}"
+    "java": ">=25"
   }
 }
