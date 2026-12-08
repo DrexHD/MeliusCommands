@@ -54,7 +54,7 @@ public record CommandAction(String command, boolean console, boolean silent, Opt
         Map<String, ParsedArgument<CommandSourceStack, ?>> arguments = ((CommandContextAccessor<CommandSourceStack>) ctx).getArguments();
         String parsedCommand;
         try {
-            var parserContext = /*? if >= 26.1 {*/ServerPlaceholderContext/*?} else {*//*PlaceholderContext*//*?}*/.of(ctx.getSource()).asParserContext().with(ARGUMENTS, input -> {
+            var parserContext = ServerPlaceholderContext.of(ctx.getSource()).asParserContext().with(ARGUMENTS, input -> {
                 var argument = arguments.get(input);
                 if (argument == null) {
                     // Unknown argument, keep it as it was
@@ -63,7 +63,7 @@ public record CommandAction(String command, boolean console, boolean silent, Opt
                 String value = argument.getRange().get(ctx.getInput() + " ");
                 return Component.literal(value);
             });
-            parsedCommand = PARSER./*? if >= 26.1 {*/parseComponent/*?} else {*//*parseText*//*?}*/(command.replace("\\", "\\\\"), parserContext).getString();
+            parsedCommand = PARSER.parseComponent(command.replace("\\", "\\\\"), parserContext).getString();
         } catch (IllegalStateException e) {
             if (e.getCause() instanceof CommandSyntaxException syntaxException) {
                 throw syntaxException;

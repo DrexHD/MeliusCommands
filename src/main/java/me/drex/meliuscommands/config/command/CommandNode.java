@@ -3,10 +3,9 @@ package me.drex.meliuscommands.config.command;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.ArgumentBuilder;
 import eu.pb4.predicate.api.MinecraftPredicate;
-import eu.pb4.predicate.api.PredicateContext;
 import me.drex.meliuscommands.MeliusCommands;
 import me.drex.meliuscommands.config.common.CommandAction;
-import net.minecraft.commands.CommandBuildContext;
+import me.drex.meliuscommands.util.MeliusRequirement;
 import net.minecraft.commands.CommandSourceStack;
 
 import java.util.Arrays;
@@ -31,8 +30,8 @@ public abstract class CommandNode<T extends ArgumentBuilder<CommandSourceStack, 
         this.redirect = redirect;
     }
 
-    public T build(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext buildContext) {
-        T builder = getArgumentBuilder(buildContext);
+    public T build(CommandDispatcher<CommandSourceStack> dispatcher) {
+        T builder = getArgumentBuilder();
         redirect.ifPresent(redirectPath -> {
             com.mojang.brigadier.tree.CommandNode<CommandSourceStack> dispatcherNode = dispatcher.findNode(Arrays.asList(redirectPath.split("\\.")));
             if (dispatcherNode == null) {
@@ -48,7 +47,7 @@ public abstract class CommandNode<T extends ArgumentBuilder<CommandSourceStack, 
             }
         });
         requires.ifPresent(minecraftPredicate -> {
-            builder.requires(source -> minecraftPredicate.test(PredicateContext.of(source)).success());
+            builder.requires(MeliusRequirement.of(MeliusRequirement.source(minecraftPredicate)));
         });
         if (!executions.isEmpty()) {
             builder.executes(executionContext -> {
@@ -60,14 +59,14 @@ public abstract class CommandNode<T extends ArgumentBuilder<CommandSourceStack, 
             });
         }
         for (LiteralNode literal : literals) {
-            builder.then(literal.build(dispatcher, buildContext));
+            builder.then(literal.build(dispatcher));
         }
         for (ArgumentNode<?> argument : arguments) {
-            builder.then(argument.build(dispatcher, buildContext));
+            builder.then(argument.build(dispatcher));
         }
         return builder;
     }
 
-    abstract T getArgumentBuilder(CommandBuildContext context);
+    abstract T getArgumentBuilder();
 
 }

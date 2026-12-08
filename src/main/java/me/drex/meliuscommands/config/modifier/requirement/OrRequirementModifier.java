@@ -3,9 +3,8 @@ package me.drex.meliuscommands.config.modifier.requirement;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import eu.pb4.predicate.api.MinecraftPredicate;
-import eu.pb4.predicate.api.PredicateContext;
 import eu.pb4.predicate.api.PredicateRegistry;
-import net.minecraft.commands.CommandSourceStack;
+import me.drex.meliuscommands.util.MeliusRequirement;
 
 import java.util.function.Predicate;
 
@@ -22,7 +21,7 @@ public record OrRequirementModifier(MinecraftPredicate predicate) implements Req
     }
 
     @Override
-    public Predicate<CommandSourceStack> apply(Predicate<CommandSourceStack> previous) {
-        return previous.or(source -> predicate.test(PredicateContext.of(source)).success());
+    public Predicate<Object> apply(Predicate<Object> previous) {
+        return previous.or(MeliusRequirement.source(predicate));
     }
 }

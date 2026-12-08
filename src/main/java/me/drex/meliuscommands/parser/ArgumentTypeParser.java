@@ -8,6 +8,6 @@ public interface ArgumentTypeParser {
 
     boolean canParse(Identifier resourceLocation);
 
-    ArgumentType<?> parse(CommandBuildContext context, Identifier resourceLocation, String args);
+    ArgumentType<?> parse(Identifier resourceLocation, String args);
 
 }

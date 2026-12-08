@@ -4,11 +4,13 @@
   "package": "me.drex.meliuscommands.mixin",
   "compatibilityLevel": "JAVA_25",
   "mixins": [
-    "ArgumentTypesAccessor",
+    "CommandBoxAccessor",
+    "CommandBoxMixin",
     "CommandContextAccessor",
     "CommandNodeAccessor",
     "CommandsMixin",
     "CommandSourceStackAccessor",
+    "ParseBoxResultAccessor",
     "modifier.ContextChainMixin"
   ],
   "injectors": {

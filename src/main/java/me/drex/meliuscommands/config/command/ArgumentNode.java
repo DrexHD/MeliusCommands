@@ -4,14 +4,12 @@ import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import eu.pb4.predicate.api.BuiltinPredicates;
 import eu.pb4.predicate.api.MinecraftPredicate;
 import eu.pb4.predicate.api.PredicateRegistry;
 import me.drex.meliuscommands.parser.ArgumentTypeParser;
 import me.drex.meliuscommands.parser.BrigadierArgumentTypeParser;
 import me.drex.meliuscommands.parser.MinecraftArgumentTypeParser;
 import me.drex.meliuscommands.config.common.CommandAction;
-import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.resources.Identifier;
@@ -44,11 +42,11 @@ public class ArgumentNode<T> extends CommandNode<RequiredArgumentBuilder<Command
     }
 
     @Override
-    RequiredArgumentBuilder<CommandSourceStack, T> getArgumentBuilder(CommandBuildContext context) {
-        return Commands.argument(id, getArgumentType(context));
+    RequiredArgumentBuilder<CommandSourceStack, T> getArgumentBuilder() {
+        return Commands.argument(id, getArgumentType());
     }
 
-    private ArgumentType<T> getArgumentType(CommandBuildContext context) {
+    private ArgumentType<T> getArgumentType() {
         String[] splits = type.split(" ", 2);
         String type = splits[0];
         String args = splits.length > 1 ? splits[1] : "";
@@ -56,7 +54,7 @@ public class ArgumentNode<T> extends CommandNode<RequiredArgumentBuilder<Command
         for (ArgumentTypeParser parser : PARSERS) {
             if (parser.canParse(resourceLocation)) {
                 @SuppressWarnings("unchecked")
-                ArgumentType<T> parse = (ArgumentType<T>) parser.parse(context, resourceLocation, args);
+                ArgumentType<T> parse = (ArgumentType<T>) parser.parse(resourceLocation, args);
                 return parse;
             }
         }

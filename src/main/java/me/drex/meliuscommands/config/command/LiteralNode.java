@@ -3,11 +3,9 @@ package me.drex.meliuscommands.config.command;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import eu.pb4.predicate.api.BuiltinPredicates;
 import eu.pb4.predicate.api.MinecraftPredicate;
 import eu.pb4.predicate.api.PredicateRegistry;
 import me.drex.meliuscommands.config.common.CommandAction;
-import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 
@@ -32,7 +30,7 @@ public class LiteralNode extends CommandNode<LiteralArgumentBuilder<CommandSourc
     }
 
     @Override
-    LiteralArgumentBuilder<CommandSourceStack> getArgumentBuilder(CommandBuildContext context) {
+    LiteralArgumentBuilder<CommandSourceStack> getArgumentBuilder() {
         return Commands.literal(id);
     }
 }

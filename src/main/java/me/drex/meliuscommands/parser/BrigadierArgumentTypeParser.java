@@ -25,8 +25,13 @@
 
 package me.drex.meliuscommands.parser;
 
-import com.mojang.brigadier.arguments.*;
-import net.minecraft.commands.CommandBuildContext;
+import com.mojang.brigadier.arguments.ArgumentType;
+import net.minecraft.commands.arguments.BooleanArgument;
+import net.minecraft.commands.arguments.DoubleArgument;
+import net.minecraft.commands.arguments.FloatArgument;
+import net.minecraft.commands.arguments.IntegerArgument;
+import net.minecraft.commands.arguments.LongArgument;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.resources.Identifier;
 
 import java.util.Arrays;
@@ -51,9 +56,9 @@ public class BrigadierArgumentTypeParser implements ArgumentTypeParser {
     }
 
     @Override
-    public ArgumentType<?> parse(CommandBuildContext context, Identifier resourceLocation, String args) {
+    public ArgumentType<?> parse(Identifier resourceLocation, String args) {
         return switch (resourceLocation.getPath()) {
-            case "bool" -> BoolArgumentType.bool();
+            case "bool" -> BooleanArgument.bool();
             case "string" -> parseStringArgumentType(args);
             case "integer" -> parseIntegerArgumentType(args);
             case "double" -> parseDoubleArgumentType(args);
@@ -63,17 +68,17 @@ public class BrigadierArgumentTypeParser implements ArgumentTypeParser {
         };
     }
 
-    private static StringArgumentType parseStringArgumentType(String args) {
+    private static ArgumentType<String> parseStringArgumentType(String args) {
 
         return switch (args) {
-            case "word", "single_word" -> StringArgumentType.word();
-            case "phrase", "quotable_phrase" -> StringArgumentType.string();
-            case "greedy", "greedy_phrase" -> StringArgumentType.greedyString();
+            case "word", "single_word" -> StringArgument.word();
+            case "phrase", "quotable_phrase" -> StringArgument.string();
+            case "greedy", "greedy_phrase" -> StringArgument.greedyString();
             default -> throw new IllegalArgumentException("Unknown string type: " + args);
         };
     }
 
-    private static IntegerArgumentType parseIntegerArgumentType(String args) {
+    private static ArgumentType<Integer> parseIntegerArgumentType(String args) {
         String[] arguments = splitArguments(args);
         if (arguments.length > 2) {
             throw new IllegalArgumentException("Expected 0-2 arguments, but received " + arguments.length + ": " + Arrays.toString(arguments));
@@ -82,15 +87,15 @@ public class BrigadierArgumentTypeParser implements ArgumentTypeParser {
                 int min = Integer.parseInt(arguments[0]);
                 if (arguments.length > 1) {
                     int max = Integer.parseInt(arguments[1]);
-                    return IntegerArgumentType.integer(min, max);
+                    return IntegerArgument.integer(min, max);
                 }
-                return IntegerArgumentType.integer(min);
+                return IntegerArgument.integer(min);
             }
-            return IntegerArgumentType.integer();
+            return IntegerArgument.integer();
         }
     }
 
-    private static DoubleArgumentType parseDoubleArgumentType(String args) {
+    private static ArgumentType<Double> parseDoubleArgumentType(String args) {
         String[] arguments = splitArguments(args);
         if (arguments.length > 2) {
             throw new IllegalArgumentException("Expected 0-2 arguments, but received " + arguments.length + ": " + Arrays.toString(arguments));
@@ -99,15 +104,15 @@ public class BrigadierArgumentTypeParser implements ArgumentTypeParser {
                 double min = Double.parseDouble(arguments[0]);
                 if (arguments.length > 1) {
                     double max = Double.parseDouble(arguments[1]);
-                    return DoubleArgumentType.doubleArg(min, max);
+                    return DoubleArgument.doubleArg(min, max);
                 }
-                return DoubleArgumentType.doubleArg(min);
+                return DoubleArgument.doubleArg(min);
             }
-            return DoubleArgumentType.doubleArg();
+            return DoubleArgument.doubleArg();
         }
     }
 
-    private static LongArgumentType parseLongArgumentType(String args) {
+    private static ArgumentType<Long> parseLongArgumentType(String args) {
         String[] arguments = splitArguments(args);
         if (arguments.length > 2) {
             throw new IllegalArgumentException("Expected 0-2 arguments, but received " + arguments.length + ": " + Arrays.toString(arguments));
@@ -116,15 +121,15 @@ public class BrigadierArgumentTypeParser implements ArgumentTypeParser {
                 long min = Long.parseLong(arguments[0]);
                 if (arguments.length > 1) {
                     long max = Long.parseLong(arguments[1]);
-                    return LongArgumentType.longArg(min, max);
+                    return LongArgument.longArg(min, max);
                 }
-                return LongArgumentType.longArg(min);
+                return LongArgument.longArg(min);
             }
-            return LongArgumentType.longArg();
+            return LongArgument.longArg();
         }
     }
 
-    private static FloatArgumentType parseFloatArgumentType(String args) {
+    private static ArgumentType<Float> parseFloatArgumentType(String args) {
         String[] arguments = splitArguments(args);
         if (arguments.length > 2) {
             throw new IllegalArgumentException("Expected 0-2 arguments, but received " + arguments.length + ": " + Arrays.toString(arguments));
@@ -133,11 +138,11 @@ public class BrigadierArgumentTypeParser implements ArgumentTypeParser {
                 float min = Float.parseFloat(arguments[0]);
                 if (arguments.length > 1) {
                     float max = Float.parseFloat(arguments[1]);
-                    return FloatArgumentType.floatArg(min, max);
+                    return FloatArgument.floatArg(min, max);
                 }
-                return FloatArgumentType.floatArg(min);
+                return FloatArgument.floatArg(min);
             }
-            return FloatArgumentType.floatArg();
+            return FloatArgument.floatArg();
         }
     }
     
